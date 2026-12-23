@@ -13,6 +13,7 @@ BATCH_SIZE = 1000
 LR = 0.001
 WORLD_STATES = 4
 ACTION_STATES = 3
+FPS = 0 # frames per second. 0 means no limit (fastest training); try 60 to watch your agent
 
 # DD. GAME_OBJECT
 # gameObject = GameObject()
@@ -28,7 +29,8 @@ class GameObject():
         self.placed = False #stops following cursor once it's placed
         self.object_type = object_type
         self.image_path = img_path
-        self.image = pygame.image.load(img_path)
+        self.orig_image = pygame.image.load(img_path) #never modified, used to rebuild the image after turning
+        self.image = self.orig_image
         self.rect = self.image.get_rect()
         self.rect.center = position
         self.angle = angle
@@ -63,16 +65,20 @@ class GameObject():
         self.rect = self.image.get_rect(center=previous_center)  # Reassign the rect with the updated center
 
     def turn(self, rotate):
-        self.image = pygame.transform.rotate(self.image,-rotate)
-        self.rect = self.image.get_rect()
-        self.rect.center = self.x, self.y
+        self.angle = self.angle + rotate
+        self.updateImage()
+    
+    # rebuild the image from the original, using the current angle and scale
+    def updateImage(self):
+        self.image = self.orig_image
+        self.turnClockwise()
+        self.scale()
+        self.updateRect()
     
     def reset(self):
         self.x, self.y = self.orig_position
         self.angle = self.orig_angle
-        self.image = pygame.image.load(self.image_path)
-        self.rect = self.image.get_rect()
-        self.turnClockwise()
+        self.updateImage()
 
     def update(self):
         self.update_position()
@@ -102,9 +108,6 @@ class Agent(GameObject):
     def reset(self):
         super().reset()
         self.isDead = False
-        
-    
-
 
     # get a numerical interpretation of the agent's state in the world
     def get_state(self):
@@ -201,7 +204,14 @@ class GameManager():
         pygame.display.flip()
 
     def update(self):
-        [pygame.quit() for event in pygame.event.get() if event.type == pygame.QUIT]
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                raise SystemExit #close the program without errors
+            # press S to save what each agent has learned, inside the folder "model"
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_s:
+                for idx, agent in enumerate(self.agents):
+                    agent.model.save(f"agent_{idx}.pth")
         for agent in self.agents:
             if not agent.isDead:
                 # get numerical interpretation of environment
@@ -235,6 +245,7 @@ gameManager = GameManager()
 while True:
     gameManager.draw()
     gameManager.update()
+    gameManager.clock.tick(FPS)
     
 
         

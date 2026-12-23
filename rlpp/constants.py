@@ -37,7 +37,8 @@ class GameObject():
         self.placed = False #stops following cursor once it's placed
         self.object_type = object_type
         self.image_path = img_path
-        self.image = pygame.image.load(img_path)
+        self.orig_image = pygame.image.load(img_path) #never modified, so rotating and scaling don't accumulate errors
+        self.image = self.orig_image
         self.rect = self.image.get_rect()
         self.angle = 0
         self.scaleFactor = 1
@@ -53,18 +54,24 @@ class GameObject():
             self.rect.center = cursor_settings["POS"]
 
     def turnClockwise(self, degrees=90):
-        # Preserve the current center position of the rectangle
         self.angle = (self.angle + degrees)%360
+        self.updateImage()
+    
+    # size of the sprite (before rotation) for a given scale factor
+    def scaled_size(self, scaleFactor):
+        w,h = self.orig_image.get_size()
+        return (int(w * scaleFactor), int(h * scaleFactor))
+    
+    # rebuild the image from the original, using the current scale and angle
+    def updateImage(self):
         previous_center = tuple(self.rect.center)
-        # Rotate the image
-        self.image = pygame.transform.rotate(self.image, -degrees)  # Use -self.angle for clockwise rotation
+        self.image = pygame.transform.scale(self.orig_image, self.scaled_size(self.scaleFactor))
+        self.image = pygame.transform.rotate(self.image, -self.angle)  # Use -self.angle for clockwise rotation
         self.rect = self.image.get_rect(center=previous_center)  # Reassign the rect with the updated center
     
     def scale(self,val):
-        self.scaleFactor += val
-        w,h = self.image.get_size()
-        previous_center = tuple(self.rect.center)
-        new_size = (int(w * (1+val)), int(h * (1+val)))
+        new_scaleFactor = self.scaleFactor * (1+val)
+        new_size = self.scaled_size(new_scaleFactor)
         
         is_size_over_512 = new_size[0] > 512 and new_size[1] > 512
         is_size_under_10 = new_size[0] < 10 and new_size[1] < 10
@@ -81,8 +88,8 @@ class GameObject():
         
         # size not over 512 and user wants to increase size
         if (is_size_over_512 and val<0) or (is_size_under_10 and val>0) or (not is_size_over_512 and not is_size_under_10):
-            self.image = pygame.transform.scale(self.image, new_size)
-            self.rect = self.image.get_rect(center=previous_center)  # Reassign the rect with the updated center
+            self.scaleFactor = new_scaleFactor
+            self.updateImage()
         
             
     def to_dict(self):

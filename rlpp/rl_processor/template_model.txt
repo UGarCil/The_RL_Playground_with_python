@@ -34,6 +34,10 @@ class Linear_QNet(nn.Module):
         file_name = os.path.join(model_folder_path, file_name)
         torch.save(self.state_dict(), file_name)
 
+    # bring back a model saved before, e.g. self.model.load("agent_0.pth") in the Agent's __init__
+    def load(self, file_name='model.pth'):
+        self.load_state_dict(torch.load(os.path.join('./model', file_name)))
+
 
 class QTrainer:
     def __init__(self, model, lr, gamma):
@@ -62,11 +66,12 @@ class QTrainer:
         pred = self.model(state)
         # print(pred)
 
-        target = pred.clone()
+        target = pred.clone().detach() # the target is a fixed goal: we don't train through it
         for idx in range(len(done)):
             Q_new = reward[idx]
             if not done[idx]:
-                Q_new = reward[idx] + self.gamma * torch.max(self.model(next_state[idx]))
+                with torch.no_grad():
+                    Q_new = reward[idx] + self.gamma * torch.max(self.model(next_state[idx]))
             # print(action[idx].item())
             # target[idx][action[idx].item()] = Q_new
             target[idx][torch.argmax(action[idx]).item()] = Q_new

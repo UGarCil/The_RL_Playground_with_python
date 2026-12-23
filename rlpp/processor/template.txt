@@ -21,9 +21,9 @@ class GameObject():
         self.image = pygame.image.load(img_path)
         self.rect = self.image.get_rect()
         self.rect.center = position
-        self.angle = angle
+        self.angle = 0
         self.scale_factor =scale_factor 
-        self.turnClockwise()
+        self.turnClockwise(angle) #apply the rotation chosen in the designer
         self.scale()
 
         
@@ -118,7 +118,10 @@ def draw():
     pygame.display.flip()
 
 def update():
-    [pygame.quit() for event in pygame.event.get() if event.type == pygame.QUIT]
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            raise SystemExit #close the program without errors
 
 while True:
     draw()
