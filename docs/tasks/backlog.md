@@ -12,5 +12,5 @@
 | RLPP-06 | Snake from the book runs and learns, in `examples/snake` | R-12 | RLPP-03, RLPP-05 | proposed |
 | RLPP-07 | A second Snake senses how much free space each move leaves, compared with the first | G-03 | RLPP-06 | proposed |
 | RLPP-08 | New and Load work in the File menu | R-13 | RLPP-02 | proposed |
-| RLPP-10 | The designer runs on Qt 6 | NFR-01 | RLPP-02 | idea |
+| RLPP-10 | The designer runs on Qt 6 (PySide6) | NFR-01 | RLPP-02 | done |
 | RLPP-09 | An agent can use a model served by LM Studio as its brain | G-05 | RLPP-06 | idea |

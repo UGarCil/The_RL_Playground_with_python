@@ -20,7 +20,7 @@ USES = {
     "rl_processor": {"exporter"},
     "rlpp_designer": {"designer"},
 }
-LIBRARY_OWNERS = {"PyQt5": {"designer"}, "cv2": {"sprites"}}
+LIBRARY_OWNERS = {"PySide6": {"designer"}, "cv2": {"sprites"}}
 
 
 def files_of(module):

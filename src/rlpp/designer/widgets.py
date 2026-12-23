@@ -1,9 +1,8 @@
 """The pieces of the main window. They know how to look, not what the canvas does. See designer.md."""
-from PyQt5.QtCore import QRect, QSize, Qt
-from PyQt5.QtGui import QFont, QIcon, QImage, QPixmap
-from PyQt5.QtWidgets import QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
-
 import pygame
+from PySide6.QtCore import QRect, QSize, Qt
+from PySide6.QtGui import QFont, QIcon, QImage, QPixmap
+from PySide6.QtWidgets import QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 
 # FD. icon_button
@@ -34,10 +33,11 @@ class CanvasView(QLabel):
         '''Show a pygame drawing'''
         width, height = surface.get_size()
         pixels = pygame.image.tobytes(surface, "RGB")
-        self.setPixmap(QPixmap.fromImage(QImage(pixels, width, height, 3 * width, QImage.Format_RGB888)))
+        self.setPixmap(QPixmap.fromImage(QImage(pixels, width, height, 3 * width, QImage.Format.Format_RGB888)))
 
     def mouseMoveEvent(self, event):
-        self.on_cursor_moved((event.pos().x(), event.pos().y()))
+        position = event.position().toPoint()
+        self.on_cursor_moved((position.x(), position.y()))
 
     def enterEvent(self, event):
         self.cursor_inside = True
@@ -78,4 +78,4 @@ class SpriteTab(QWidget):
         button = icon_button(None, sprite_path, 40)
         button.setFixedSize(QSize(60, 60))
         button.clicked.connect(lambda: self.on_pick(sprite_path))
-        self.sprites.addWidget(button, 0, Qt.AlignHCenter)
+        self.sprites.addWidget(button, 0, Qt.AlignmentFlag.AlignHCenter)

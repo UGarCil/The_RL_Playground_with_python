@@ -7,7 +7,7 @@ name = "rlpp"
 version = "0.5.6"
 description = "A GUI tool for building Pygame applications and Reinforcement Learning"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "Uriel Garcilazo Cruz", email = "garcilazo.uriel@gmail.com" }]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -17,9 +17,7 @@ classifiers = [
 dependencies = [
     "numpy",
     "pygame",
-    # 5.15.12 crashes on Windows as soon as a window is created (Qt there is still 5.15.2)
-    "pyqt5<5.15.12",
-    "pyqt5-tools",
+    "PySide6-Essentials>=6.5",  # Qt without its large add-ons
     "opencv-python",
     "opencv-contrib-python",
 ]

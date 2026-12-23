@@ -32,3 +32,10 @@
 **Findings**
 - Saving fails in a folder with accents, because OpenCV can't open those paths on Windows. Added to RLPP-03.
 - PyQt6 6.12 and PySide6 6.12 both open a window on this machine. Both need Python 3.10 or newer.
+
+## 2026-12-23 · Designer moved to PySide6 (RLPP-10)
+
+**Decision (human):** PySide6 instead of PyQt6. It is available under the LGPL, while PyQt is GPL. Python 3.10 is now the minimum.
+
+- Only `designer` and its tests changed. Saved projects, exported scripts and the drawing area were identical to the PyQt5 version.
+- The Windows 11 style of Qt 6 hid the borders of the buttons and the names of the tabs. The designer now uses the Fusion style. This was only visible in a screenshot with the real Windows platform, not in the headless tests.

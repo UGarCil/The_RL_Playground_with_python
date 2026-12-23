@@ -2,9 +2,10 @@
 import json
 
 import pytest
-from PyQt5.QtCore import QEvent, QPoint, Qt
-from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QAction, QFileDialog, QMessageBox, QPushButton
+from PySide6.QtCore import QEvent, QPoint, Qt
+from PySide6.QtGui import QAction
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QFileDialog, QMessageBox, QPushButton
 
 from rlpp.designer import MainWindow
 
@@ -27,11 +28,11 @@ def test_window_has_a_tab_per_type(window):
 def test_clicks_on_a_sprite_and_on_the_canvas_place_an_object(window, qt_app, tab, name):
     window.tabs.setCurrentIndex(tab)
     [sprite] = [b for b in window.tabs.widget(tab).findChildren(QPushButton) if b.text() == ""]
-    QTest.mouseClick(sprite, Qt.LeftButton)
-    QTest.mouseClick(window.view, Qt.LeftButton, pos=QPoint(50, 60))
+    QTest.mouseClick(sprite, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(window.view, Qt.MouseButton.LeftButton, pos=QPoint(50, 60))
     assert window.canvas.all_objects() == [], "clicks only count while the mouse is over the canvas"
-    qt_app.sendEvent(window.view, QEvent(QEvent.Enter))
-    QTest.mouseClick(window.view, Qt.LeftButton, pos=QPoint(50, 60))
+    qt_app.sendEvent(window.view, QEvent(QEvent.Type.Enter))
+    QTest.mouseClick(window.view, Qt.MouseButton.LeftButton, pos=QPoint(50, 60))
     assert len(window.canvas.objects[name]) == 1
 
 

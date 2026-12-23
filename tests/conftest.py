@@ -9,7 +9,7 @@ import json
 import sys
 
 import pytest
-from PyQt5.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication
 
 from rlpp.canvas import Canvas
 from rlpp.config import RESOURCES_PATH as SPRITES

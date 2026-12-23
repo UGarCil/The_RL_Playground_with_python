@@ -2,10 +2,10 @@
 import os
 import sys
 
-from PyQt5.QtCore import QRect, Qt, QTimer
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtWidgets import (QApplication, QFileDialog, QMainWindow, QMessageBox, QShortcut, QStatusBar,
-                             QTabWidget, QWidget)
+from PySide6.QtCore import QRect, Qt, QTimer
+from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtWidgets import (QApplication, QFileDialog, QMainWindow, QMessageBox, QStatusBar, QTabWidget,
+                               QWidget)
 
 from rlpp.canvas import MOVE, SELECT, STAMP, Canvas
 from rlpp.config import ICONS_PATH, RESOURCES_PATH, SCALE_STEP
@@ -54,7 +54,7 @@ class MainWindow(QMainWindow):
         '''Create one tab for each OBJECT_TYPE, with its default sprite'''
         self.tabs = QTabWidget(self.centralWidget())
         self.tabs.setGeometry(QRect(720, 10, 206, 491))
-        self.tabs.setStyleSheet("background-color: rgb(0, 30, 40);")
+        self.tabs.setStyleSheet("background-color: rgb(0, 30, 40); color: white;")
         for object_type in types_by_tab():
             self.tabs.addTab(self.build_tab(object_type), object_type.tab_title)
         self.tabs.setCurrentIndex(FIRST_TAB)
@@ -110,7 +110,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(None, "File Selected", f"File will be saved as: {saved_path}")
 
     def mousePressEvent(self, event):
-        if self.view.cursor_inside and event.button() == Qt.LeftButton:
+        if self.view.cursor_inside and event.button() == Qt.MouseButton.LeftButton:
             self.canvas.click()
 
     def wheelEvent(self, event):
@@ -123,9 +123,8 @@ class MainWindow(QMainWindow):
 # Signature: None -> None
 def main():
     '''Open the designer, and wait until it is closed'''
-    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
-    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
     app = QApplication(sys.argv)
+    app.setStyle("Fusion")  # the same look on every system; the Windows 11 style hides the borders
     window = MainWindow()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
