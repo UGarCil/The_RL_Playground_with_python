@@ -49,3 +49,18 @@
 - "+" saves a resized copy next to the chosen image. Choosing one of the sprites of rlpp writes into the package itself (`res_32/agents/head_32.png`). Added to RLPP-03.
 - In the Snake drawing, the head and the two body parts are all agents, so the export gives each one its own brain.
 - The sprites are 24 px but were placed 25 px apart, because the canvas has no grid.
+
+## 2026-12-23 · Sprites and paths fixed (RLPP-03)
+
+- Different images with the same name get their own files. Folders with accents work. Adding a sprite no longer writes next to the original.
+- Paths in projects are relative (`./images/<name>`), and exported scripts move to their own folder when they start. A test moves a game to another folder and runs it from outside.
+
+**Experiment: how should the snake turn?** (20 x 15 grid, the template's network and training, 2 seeds each, about 250 games)
+
+| Design | Inputs | Actions | Average food, games 50-100 | Games 150-200 |
+|---|---|---|---|---|
+| The book: left, ahead, right | 7 | 3 | 3.7 and 4.3 | 21.0 and 28.3 |
+| Right, down, left, up. Reversing kills | 8 | 4 | 0.2 and 0.1 | 22.2 and 23.9 |
+| Right, down, left, up. Reversing is ignored | 8 | 4 | 0.2 and 0.8 | 22.7 and 26.0 |
+
+The 4 directions start more slowly and end at a similar level. Two seeds are too few to rank the small differences at the end.

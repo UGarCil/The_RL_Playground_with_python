@@ -98,7 +98,10 @@ class MainWindow(QMainWindow):
                                               "Images (*.png *.jpg *.jpeg);;All Files (*)")
         if path:
             self.last_folder = os.path.dirname(path)
-            tab.add_sprite(import_sprite(path))
+            try:
+                tab.add_sprite(import_sprite(path))
+            except ValueError as error:
+                QMessageBox.warning(None, "Image not added", str(error))
 
     # FD. export
     # Signature: SCRIPT -> None

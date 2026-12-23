@@ -71,7 +71,7 @@ def run_export(config_file, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         setup, loop, _ = script.read_text().partition("while True:")
         assert loop, "the exported script has no main loop"
-        names = {"__name__": "exported"}
+        names = {"__name__": "exported", "__file__": str(script)}
         exec(compile(setup, str(script), "exec"), names)
         return names
     return _run

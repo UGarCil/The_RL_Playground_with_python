@@ -1,6 +1,8 @@
 import pygame 
 import os 
 
+os.chdir(os.path.dirname(os.path.abspath(__file__))) # look for the images next to this file, wherever it is run from
+
 SCREEN = (640,480)
 display = pygame.display.set_mode(SCREEN)
 

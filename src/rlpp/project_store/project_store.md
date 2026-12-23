@@ -11,9 +11,9 @@ It receives a CONFIG and returns a path. It doesn't change the canvas, which has
 `CONFIG` is DD-05 in [data_definitions.md](../../../docs/spec/data_definitions.md).
 
 ## Atomic algorithms
-- **collect_sprites**: copies each different sprite once, and remembers where each copy is.
+- **name_sprites**: gives each different sprite its own file name, so two images called `0.png` don't overwrite each other.
 
 ## Compound algorithms
-- **save_project**: copies the sprites, makes every object point to its copy, and writes the json file.
+- **save_project**: copies the sprites, makes every object point to its copy as `./images/<name>`, and writes the json file. The paths are relative, so the folder can be moved or shared.
 
 **Uses:** [sprites](../sprites/sprites.md).

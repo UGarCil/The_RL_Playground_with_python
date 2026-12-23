@@ -10,13 +10,11 @@ Students bring their own images, and a saved project needs its own copies. This 
 
 ## Atomic algorithms
 - **fit_size**: the size at which an image is imported.
-- **copy_sprite**: saves a copy of an image in a folder, with the same name.
+- **read_image**, **write_image**: like the ones of OpenCV, but they also work in folders with accents on Windows. A file that is not an image raises an error that says so.
+- **free_name**: gives a file name that is not used yet (`ship.png`, then `ship_2.png`).
+- **copy_sprite**: copies an image exactly as it is.
 
 ## Compound algorithms
-- **import_sprite**: reads an image, fits its size, and saves a copy next to the original (`car.png` becomes `car_32.png`).
-
-## Known limits (RLPP-03)
-- Two images with the same name overwrite each other in a project.
-- OpenCV can't use paths with accents on Windows.
+- **import_sprite**: reads an image, fits its size, and saves the result (`car.png` becomes `car_32.png`) in a temporary folder. The folder of the student is not touched, and the temporary one is removed when the designer closes.
 
 **Uses:** [config](../config.md).

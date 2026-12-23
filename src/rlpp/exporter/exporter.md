@@ -7,6 +7,8 @@ This is the bridge between drawing and programming. A template has the parts tha
 
 The two kinds of script share every step except how the lists are grouped. In a script with agents, agents and enemies are created once, so agents keep what they learned. Walls and food are built again in every game.
 
+The script starts by moving to its own folder, so it finds its images wherever it is run from.
+
 After the export, the script belongs to the student. Exporting again **replaces** the files. `existing_scripts` says which ones, and the designer asks the student before going on (R-09). The exporter never opens a dialog, so it also works without a screen.
 
 ## Data definitions

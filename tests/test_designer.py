@@ -1,4 +1,7 @@
 """The main window: what the student clicks reaches the canvas and the project."""
+import subprocess
+import sys
+
 import pytest
 from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtGui import QAction
@@ -98,3 +101,39 @@ def test_the_other_kind_of_script_is_left_alone(export, tmp_path):
     (tmp_path / "rl_output.py").write_text("# my work")
     assert export("regular") == []
     assert (tmp_path / "rl_output.py").read_text() == "# my work"
+
+
+@pytest.mark.req("R-11")
+@pytest.mark.parametrize("kind", MENU)
+def test_a_game_runs_after_its_folder_is_moved(window, export, tmp_path, kind):
+    """Run the real script, from another folder, with the project moved to a path with accents."""
+    if kind == "rl":
+        pytest.importorskip("torch")
+    window.canvas.pick_sprite(f"{RESOURCES_PATH}/agents/agent_0.png", "agent")
+    window.canvas.click()
+    export(kind, name="config.json")
+    moved = tmp_path / "José"
+    moved.mkdir()
+    for path in [p for p in tmp_path.iterdir() if p != moved]:
+        path.rename(moved / path.name)
+    script = moved / ("output.py" if kind == "regular" else "rl_output.py")
+    # stop at the first frame, as if the student closed the window
+    script.write_text(script.read_text(encoding="utf-8").replace(
+        "while True:", "pygame.event.post(pygame.event.Event(pygame.QUIT))\nwhile True:"), encoding="utf-8")
+    result = subprocess.run([sys.executable, str(script)], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.req("R-01")
+@pytest.mark.parametrize("is_image", [True, False])
+def test_plus_button_adds_a_sprite_or_explains_why_not(window, tmp_path, monkeypatch, is_image):
+    chosen = tmp_path / "ship.png"
+    chosen.write_bytes(open(f"{RESOURCES_PATH}/agents/ship.png", "rb").read() if is_image else b"hello")
+    warnings = []
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (str(chosen), ""))
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warnings.append(a[2]))
+    tab = window.tabs.widget(0)
+    [plus] = [b for b in tab.findChildren(QPushButton) if b.text() == "+"]
+    QTest.mouseClick(plus, Qt.MouseButton.LeftButton)
+    assert tab.sprites.count() == (2 if is_image else 1)
+    assert len(warnings) == (0 if is_image else 1)

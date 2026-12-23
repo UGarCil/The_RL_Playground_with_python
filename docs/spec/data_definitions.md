@@ -42,7 +42,7 @@ scale_factor1 = 1.21        # two scrolls up (1.1 * 1.1)
 # DD-04. SPRITE_PATH
 # sprite_path = str
 # interp. where an image is. In a saved project it is inside "images", next to config.json
-# Invariant: two different images never share a path     <- broken today, RLPP-03
+# Invariant: two different images never share a path
 # owner: sprites
 sprite_path0 = "./images/agent_0.png"
 
