@@ -64,3 +64,14 @@
 | Right, down, left, up. Reversing is ignored | 8 | 4 | 0.2 and 0.8 | 22.7 and 26.0 |
 
 The 4 directions start more slowly and end at a similar level. Two seeds are too few to rank the small differences at the end.
+
+## 2026-12-23 · Snake example (RLPP-06)
+
+**Decisions (human):** three actions (left, straight, right), a grid, and the snake as a list of body parts inside the agent, with the head first.
+
+- Three runs of the real script, 48 s each: about 20 pieces of food per game after 150 games, and records of 40, 44 and 44.
+- `tests/test_example_snake.py` checks the rules: moving, growing, dying, hunger, senses and new food.
+
+**Finding for the book, chapter 6**
+- `get_food` returns the food as east, south, west, north, while the dangers are left, ahead, right. The snake doesn't know where it is facing, so it doesn't learn: 0.1 to 0.8 pieces of food per game, against 20 to 25 when the food is also relative to the snake. The example uses the relative version.
+- The distance to the food uses `self.x + food.x`. It should be `self.x - food.x`.
