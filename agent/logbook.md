@@ -39,3 +39,13 @@
 
 - Only `designer` and its tests changed. Saved projects, exported scripts and the drawing area were identical to the PyQt5 version.
 - The Windows 11 style of Qt 6 hid the borders of the buttons and the names of the tabs. The designer now uses the Fusion style. This was only visible in a screenshot with the real Windows platform, not in the headless tests.
+
+## 2026-12-23 · The Export menu creates the scripts (RLPP-05)
+
+- Export saves the project and writes the script. If the script is already there it asks first, with "No" as the default. "No" writes nothing.
+- Checked with a copy of the Snake drawing: `output.py` and `rl_output.py` ran without errors.
+
+**Findings for the next tasks**
+- "+" saves a resized copy next to the chosen image. Choosing one of the sprites of rlpp writes into the package itself (`res_32/agents/head_32.png`). Added to RLPP-03.
+- In the Snake drawing, the head and the two body parts are all agents, so the export gives each one its own brain.
+- The sprites are 24 px but were placed 25 px apart, because the canvas has no grid.

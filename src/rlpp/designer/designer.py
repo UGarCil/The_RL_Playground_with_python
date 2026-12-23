@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QMainWindow, QMessageB
 from rlpp.canvas import MOVE, SELECT, STAMP, Canvas
 from rlpp.config import ICONS_PATH, RESOURCES_PATH, SCALE_STEP
 from rlpp.designer.widgets import CanvasView, SpriteTab, icon_button
+from rlpp.exporter import REGULAR, RL, existing_scripts, export
 from rlpp.object_types import types_by_tab
 from rlpp.project_store import save_project
 from rlpp.sprites import import_sprite
@@ -84,8 +85,8 @@ class MainWindow(QMainWindow):
         file_menu.addAction("New")   # R-13: not connected yet
         file_menu.addAction("Load")  # R-13: not connected yet
         export_menu = self.menuBar().addMenu("Export")
-        export_menu.addAction("As regular pygame objects").triggered.connect(lambda: self.save())
-        export_menu.addAction("As AI agents").triggered.connect(lambda: self.save())
+        export_menu.addAction("As regular pygame objects").triggered.connect(lambda: self.export(REGULAR))
+        export_menu.addAction("As AI agents").triggered.connect(lambda: self.export(RL))
 
     # ---------- what the student asks for ----------
 
@@ -99,15 +100,36 @@ class MainWindow(QMainWindow):
             self.last_folder = os.path.dirname(path)
             tab.add_sprite(import_sprite(path))
 
-    # FD. save
-    # Signature: None -> None
-    def save(self):
-        '''Ask where to save the project, and save it'''
+    # FD. export
+    # Signature: SCRIPT -> None
+    def export(self, script):
+        '''Save the project and create its script
+        Algorithm:
+            ask where to save. If the student cancels, stop
+            if there are scripts there already, ask before replacing them. If the answer is no, stop
+            save the project, write the script, and say which file to run
+        Nothing is written before the last step, so the drawing and the script always match
+        '''
         # the dialogs have no parent, so they don't inherit the dark colors of the window
         path, _ = QFileDialog.getSaveFileName(None, "Save File", "config.json", "JSON Files (*.json);;All Files (*)")
-        if path:
-            saved_path = save_project(self.canvas.to_config(), path)
-            QMessageBox.information(None, "File Selected", f"File will be saved as: {saved_path}")
+        if not path or not self.confirm_replace(existing_scripts(path, script)):
+            return
+        saved_path = save_project(self.canvas.to_config(), path)
+        script_path = os.path.normpath(export(saved_path, script)[0])
+        QMessageBox.information(None, "Export finished", f"Your game is ready. Run this file:\n{script_path}")
+
+    # FD. confirm_replace
+    # Signature: [str, ...] -> bool
+    def confirm_replace(self, paths):
+        '''Ask before replacing scripts. With nothing to replace, there is nothing to ask'''
+        if not paths:
+            return True
+        names = " and ".join(os.path.basename(path) for path in paths)
+        answer = QMessageBox.question(
+            None, "Replace your code?",
+            f"This folder already has {names}.\nIf you replace it, any code you added will be lost. Replace?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
+        return answer == QMessageBox.StandardButton.Yes
 
     def mousePressEvent(self, event):
         if self.view.cursor_inside and event.button() == Qt.MouseButton.LeftButton:

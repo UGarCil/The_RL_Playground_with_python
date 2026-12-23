@@ -7,7 +7,7 @@ This is the bridge between drawing and programming. A template has the parts tha
 
 The two kinds of script share every step except how the lists are grouped. In a script with agents, agents and enemies are created once, so agents keep what they learned. Walls and food are built again in every game.
 
-After the export, the script belongs to the student. Exporting again **replaces** the files. Asking first is the job of the designer (R-09, RLPP-05).
+After the export, the script belongs to the student. Exporting again **replaces** the files. `existing_scripts` says which ones, and the designer asks the student before going on (R-09). The exporter never opens a dialog, so it also works without a screen.
 
 ## Data definitions
 `SCRIPT` is DD-06 in [data_definitions.md](../../../docs/spec/data_definitions.md). `SCRIPT_FILES` says which files each kind writes, and from which template.
@@ -17,6 +17,7 @@ After the export, the script belongs to the student. Exporting again **replaces*
 - **list_code**: one list → its lines of code.
 - **lists_code**, **names_code**: every list → its code, and its names.
 - **is_kept**: whether a list survives the reset of a game.
+- **script_paths**, **existing_scripts**: where the files go, and which of them are already there.
 
 ## Compound algorithms
 

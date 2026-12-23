@@ -1,3 +1,3 @@
-from .exporter import REGULAR, RL, export
+from .exporter import REGULAR, RL, existing_scripts, export
 
-__all__ = ["REGULAR", "RL", "export"]
+__all__ = ["REGULAR", "RL", "existing_scripts", "export"]

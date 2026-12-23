@@ -47,7 +47,7 @@ flowchart TD
 
 There are no cycles, and only `designer` imports Qt.
 
-Two arrows are allowed but not used yet: `designer` → `exporter` arrives with RLPP-05, and `project_store` → `object_types` with RLPP-08.
+One arrow is allowed but not used yet: `project_store` → `object_types` arrives with RLPP-08.
 
 ## 4. Ownership
 

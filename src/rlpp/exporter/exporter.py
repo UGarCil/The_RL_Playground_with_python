@@ -15,7 +15,7 @@ RL = "rl"
 
 # DD. SCRIPT_FILES
 # script_files = {SCRIPT: {file name: template name}}
-# interp. the files written for each kind of script
+# interp. the files written for each kind of script. The first one is the one to run
 SCRIPT_FILES = {
     REGULAR: {"output.py": "regular.txt"},
     RL: {"rl_output.py": "rl_game_manager.txt", "Model.py": "rl_model.txt"},
@@ -68,6 +68,23 @@ def is_kept(list_name):
     return object_type is not None and object_type.is_kept
 
 
+# ---------- atomic algorithms: the files ----------
+
+# FD. script_paths
+# Signature: str, SCRIPT -> [str, ...]
+def script_paths(config_path, script):
+    '''Where the files of a script go: next to the json file'''
+    folder = os.path.dirname(config_path)
+    return [os.path.join(folder, file_name) for file_name in SCRIPT_FILES[script]]
+
+
+# FD. existing_scripts
+# Signature: str, SCRIPT -> [str, ...]
+def existing_scripts(config_path, script):
+    '''The files that an export would replace. They may have the work of the student'''
+    return [path for path in script_paths(config_path, script) if os.path.exists(path)]
+
+
 # ---------- compound algorithms ----------
 
 # FD. regular_blocks
@@ -105,26 +122,25 @@ BLOCKS = {REGULAR: regular_blocks, RL: rl_blocks}
 # FD. export
 # Signature: str, SCRIPT -> [str, ...]
 def export(config_path, script):
-    '''Write the script for a saved project, next to its json file. Existing files are replaced
+    '''Write the script for a saved project, next to its json file. Existing files are replaced,
+    so check existing_scripts first
     Algorithm:
         read the CONFIG
         for each file of the SCRIPT:
             read its template
             replace each <<mark>> with its block of code
             write the file
-        return the paths of the files
+        return the paths of the files, starting with the one to run
     '''
     with open(config_path) as json_file:
         config = json.load(json_file)
     blocks = BLOCKS[script](config)
-    paths = []
-    for file_name, template_name in SCRIPT_FILES[script].items():
+    paths = script_paths(config_path, script)
+    for path, template_name in zip(paths, SCRIPT_FILES[script].values()):
         with open(os.path.join(TEMPLATES_PATH, template_name), encoding="utf-8") as template:
             code = template.read()
         for mark, block in blocks.items():
             code = code.replace(mark, block)
-        path = os.path.join(os.path.dirname(config_path), file_name)
         with open(path, "w", encoding="utf-8") as script_file:
             script_file.write(code)
-        paths.append(path)
     return paths
