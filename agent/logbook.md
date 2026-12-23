@@ -82,3 +82,13 @@ The 4 directions start more slowly and end at a similar level. Two seeds are too
 - Same 160 games, 3 runs each, real scripts. Food per game in games 130 to 160: 24.2, 23.2, 23.5 without the sense, and 54.0, 51.2, 49.5 with it.
 - In a prototype, "is there enough room for my body?" worked about as well, and "which move leaves the most space?" a little worse. The share of free cells was chosen because it is the simplest to explain.
 - Compare by number of games, not by time: better snakes play longer games, so a time limit stops them while they are still exploring.
+
+## 2026-12-23 · Snake that fills the board (RLPP-11)
+
+**Request (human):** apply the suggestions to finish the game, with notes from another assistant as input.
+
+- `examples/snake_full_board`: a way out (can it reach its tail?), a safety rule, restlessness, school in 8 x 6, and Double DQN. Each idea was measured alone in a prototype before building it.
+- Real script, 8 brains, 400 s each: 70 of 268 full boards (26%), and every brain won at least once. Typical game: 298 of 300 cells.
+- **Control:** random safe moves win 73 to 76% of the 8 x 6 boards, so results there say little about the brain. In 20 x 15 they fill 18%, against 99% for the trained snake. Compare on the big board.
+- From the notes: the target network was essential, and the safety mask too. The trap penalty (-5) gave 0% wins, and the step penalty no clear change. The full-grid network was worse in the same time.
+- A wrong guess: that the rule blocked the last bite. Allowing it changed nothing. Failed games have 2 free cells and only one safe move at each step.

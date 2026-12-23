@@ -33,4 +33,4 @@ While the moves are still random, the new sense makes no difference. Once the sn
 The price is time: counting cells makes each move slower (about 480 moves per second instead of 830), and the games last longer.
 
 ## What it can't do yet
-It still dies in the end, usually against its own body. The sense tells how big the space is now, not whether the snake can get out later, when its tail has moved.
+It still dies in the end, usually against its own body. The sense tells how big the space is now, not whether the snake can get out later, when its tail has moved. [Snake that fills the board](../snake_full_board/README.md) adds that.

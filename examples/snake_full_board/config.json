@@ -1,0 +1,28 @@
+{
+    "walls": [],
+    "agents": [
+        {
+            "position": [
+                368,
+                208
+            ],
+            "angle": 0,
+            "img_path": "./images/head_32.png",
+            "object_type": "agent",
+            "scale_factor": 1.3310000000000004
+        }
+    ],
+    "foods": [
+        {
+            "position": [
+                560,
+                80
+            ],
+            "angle": 0,
+            "img_path": "./images/fd_32.png",
+            "object_type": "food",
+            "scale_factor": 1.3310000000000004
+        }
+    ],
+    "enemies": []
+}
