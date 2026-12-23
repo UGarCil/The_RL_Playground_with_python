@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rlpp"
+version = "0.5.6"
+description = "A GUI tool for building Pygame applications and Reinforcement Learning"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Uriel Garcilazo Cruz", email = "garcilazo.uriel@gmail.com" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "numpy",
+    "pygame",
+    # 5.15.12 crashes on Windows as soon as a window is created (Qt there is still 5.15.2)
+    "pyqt5<5.15.12",
+    "pyqt5-tools",
+    "opencv-python",
+    "opencv-contrib-python",
+]
+
+[project.optional-dependencies]
+# Needed to run the scripts exported for AI agents, not the designer itself.
+# For a GPU build, install torch first by following https://pytorch.org
+rl = ["torch"]
+dev = ["pytest"]
+
+[project.scripts]
+rlpp_designer = "rlpp.rlpp_designer:main"
+
+[project.urls]
+Homepage = "https://github.com/UGarCil/The_RL_Playground_with_python"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rlpp = ["processor/*.txt", "rl_processor/*.txt", "resources/**/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["req(id): the dossier requirement that a test verifies"]
