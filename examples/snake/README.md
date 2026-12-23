@@ -36,4 +36,4 @@ Eating gives +10, dying gives -10. A snake that takes too long to eat dies of hu
 - `GameManager`: what involves more than one object, such as placing new food in a free cell.
 
 ## What it can't do yet
-The snake sees only one cell around its head, so it doesn't know when it is trapping itself with its own body. A bigger network can't fix that, because the information isn't in the input. Try giving it a new sense!
+The snake sees only one cell around its head, so it doesn't know when it is trapping itself with its own body. A bigger network can't fix that, because the information isn't in the input. [Snake with free space](../snake_free_space/README.md) adds a new sense to solve it.

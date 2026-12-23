@@ -1,24 +1,25 @@
-"""The rules of examples/snake, played without waiting for the brain to learn them."""
+"""The rules of the two Snake examples, played without waiting for the brain to learn them."""
 import random
 import sys
 from pathlib import Path
 
 import pytest
 
-SNAKE = Path(__file__).parent.parent / "examples" / "snake"
+EXAMPLES = Path(__file__).parent.parent / "examples"
 LEFT, STRAIGHT, RIGHT = [1, 0, 0], [0, 1, 0], [0, 0, 1]
 pytestmark = pytest.mark.req("R-12")
 
 
-@pytest.fixture
-def names(monkeypatch):
-    """The names defined by the script, before its endless loop."""
+@pytest.fixture(params=["snake", "snake_free_space"])
+def names(request, monkeypatch):
+    """The names defined by the script, before its endless loop. The rules are the same in both examples."""
     pytest.importorskip("torch")
-    monkeypatch.syspath_prepend(str(SNAKE))
-    monkeypatch.chdir(SNAKE)  # the script changes the folder; this restores it afterwards
+    folder = EXAMPLES / request.param
+    monkeypatch.syspath_prepend(str(folder))
+    monkeypatch.chdir(folder)  # the script changes the folder; this restores it afterwards
     sys.modules.pop("Model", None)
     random.seed(0)
-    script = SNAKE / "rl_output.py"
+    script = folder / "rl_output.py"
     names = {"__name__": "snake", "__file__": str(script)}
     exec(compile(script.read_text(encoding="utf-8").partition("while True:")[0], str(script), "exec"), names)
     return names
@@ -99,7 +100,7 @@ def test_senses_are_seen_from_the_point_of_view_of_the_snake(names, snake, food,
     for turn, seen in enumerate([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]):  # ahead, right, behind, left
         fx, fy = names["DIRECTIONS"][(direction + turn) % 4]
         food.set_cell((10 + 3 * fx, 7 + 3 * fy))
-        assert list(snake.get_state(food)) == [0, 0, 0] + seen
+        assert list(snake.get_state(food))[:7] == [0, 0, 0] + seen
 
 
 def test_dangers_are_left_ahead_and_right(names, snake):
@@ -123,3 +124,33 @@ def test_a_new_game_keeps_the_brain(names, snake):
     assert game.n_games >= 1
     assert game.agents == [snake] and snake.model is brain
     assert snake.n_games == game.n_games
+
+
+def test_state_has_the_size_the_brain_expects(names, snake, food):
+    assert len(snake.get_state(food)) == names["WORLD_STATES"]
+
+
+@pytest.mark.parametrize("names", ["snake_free_space"], indirect=True)
+class TestFreeSpace:
+    def test_nothing_is_blocked_in_an_open_field(self, snake):
+        assert snake.get_free_space() == [1, 1, 1]
+
+    def test_no_space_where_the_snake_would_die(self, names, snake):
+        put(names, snake, [(0, 0), (1, 0)], 2)
+        assert snake.get_free_space() == [1, 0, 0]
+
+    def test_a_pocket_made_by_the_body_is_small(self, names, snake):
+        # going left along the top edge, into a pocket of 4 cells closed by the body
+        #   . . H o      H head, o body, t tail
+        #   . . o o
+        #   o o o        the pocket is the 4 dots
+        #   o t
+        body = [(2, 0), (3, 0), (3, 1), (2, 1), (2, 2), (1, 2), (0, 2), (0, 3), (1, 3)]
+        put(names, snake, body, 2)
+        assert snake.count_reachable((1, 0)) == 4
+        assert snake.get_free_space() == [0, 4 / (300 - len(body) + 1), 0]
+
+    def test_the_cell_the_tail_leaves_is_a_way_out(self, names, snake):
+        square = [(5, 5), (5, 6), (6, 6), (6, 5)]
+        put(names, snake, square, 3)
+        assert snake.get_free_space() == [1, 1, 1]

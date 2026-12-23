@@ -75,3 +75,10 @@ The 4 directions start more slowly and end at a similar level. Two seeds are too
 **Finding for the book, chapter 6**
 - `get_food` returns the food as east, south, west, north, while the dangers are left, ahead, right. The snake doesn't know where it is facing, so it doesn't learn: 0.1 to 0.8 pieces of food per game, against 20 to 25 when the food is also relative to the snake. The example uses the relative version.
 - The distance to the food uses `self.x + food.x`. It should be `self.x - food.x`.
+
+## 2026-12-23 · Snake with free space (RLPP-07)
+
+- `examples/snake_free_space` is the Snake example plus one sense: the share of the free cells that can be reached after each move (flood fill). Nothing else changed.
+- Same 160 games, 3 runs each, real scripts. Food per game in games 130 to 160: 24.2, 23.2, 23.5 without the sense, and 54.0, 51.2, 49.5 with it.
+- In a prototype, "is there enough room for my body?" worked about as well, and "which move leaves the most space?" a little worse. The share of free cells was chosen because it is the simplest to explain.
+- Compare by number of games, not by time: better snakes play longer games, so a time limit stops them while they are still exploring.
