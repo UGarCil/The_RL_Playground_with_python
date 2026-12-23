@@ -11,11 +11,10 @@ import sys
 import pytest
 from PyQt5.QtWidgets import QApplication
 
-from rlpp import constants
+from rlpp.canvas import Canvas
+from rlpp.config import RESOURCES_PATH as SPRITES
 from rlpp.processor import map_json as export_regular
 from rlpp.rl_processor import map_json as export_rl
-
-SPRITES = constants.RESOURCES_PATH
 
 
 @pytest.fixture(scope="session")
@@ -24,39 +23,33 @@ def qt_app():
 
 
 @pytest.fixture
-def manager(monkeypatch):
-    """A fresh object manager: the module-level one is shared by the whole program."""
-    fresh = constants.DesignerObjectManager()
-    monkeypatch.setattr(constants, "objectManager", fresh)
-    monkeypatch.setitem(constants.cursor_settings, "MODE", "")
-    monkeypatch.setitem(constants.cursor_settings, "POS", (0, 0))
-    return fresh
+def canvas():
+    return Canvas()
 
 
 @pytest.fixture
-def place(manager):
+def place(canvas):
     """Place an object on the canvas, as the user would: pick, scroll, turn, click."""
     def _place(object_type, sprite, pos=(100, 100), scrolls=0, turns=0):
-        manager.create_new_gameObject(f"{SPRITES}/{sprite}", object_type)
-        go = manager.current_go
+        canvas.pick_sprite(f"{SPRITES}/{sprite}", object_type)
+        placed = canvas.current
         for _ in range(abs(scrolls)):
-            go.scale(0.1 if scrolls > 0 else -0.1)
+            canvas.scale_current(0.1 if scrolls > 0 else -0.1)
         for _ in range(turns):
-            go.turnClockwise()
-        go.rect.center = pos
-        manager.processCurrentObject()
-        return go
+            canvas.turn_current()
+        canvas.move_cursor(pos)
+        canvas.render()
+        canvas.click()
+        return placed
     return _place
 
 
 @pytest.fixture
-def config_file(manager, tmp_path):
-    """Write the objects on the canvas to config.json, without the save dialog."""
+def config_file(canvas, tmp_path):
+    """Write the canvas to config.json, pointing at the original sprites."""
     def _write():
-        config = {name: [go.to_dict() for go in objects]
-                  for name, objects in zip(manager.list_names, manager.gameObjects)}
         path = tmp_path / "config.json"
-        path.write_text(json.dumps(config))
+        path.write_text(json.dumps(canvas.to_config()))
         return path
     return _write
 

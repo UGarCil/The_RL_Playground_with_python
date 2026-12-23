@@ -40,7 +40,7 @@ Homepage = "https://github.com/UGarCil/The_RL_Playground_with_python"
 where = ["src"]
 
 [tool.setuptools.package-data]
-rlpp = ["processor/*.txt", "rl_processor/*.txt", "resources/**/*.png"]
+rlpp = ["exporter/templates/*.txt", "resources/**/*.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

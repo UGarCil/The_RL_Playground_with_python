@@ -94,3 +94,13 @@ def test_agent_learns_and_its_model_can_be_saved_and_loaded(place, run_export, t
     game.update()
     assert (tmp_path / "model" / "agent_0.pth").exists()
     agent.model.load("agent_0.pth")
+
+
+@pytest.mark.req("R-10")
+def test_map_json_writes_the_files_named_in_the_book(place, config_file, tmp_path):
+    from rlpp import processor, rl_processor
+    place("agent", "agents/agent_0.png")
+    path = str(config_file())
+    processor.map_json(path)
+    rl_processor.map_json(path)
+    assert {f.name for f in tmp_path.iterdir()} == {"config.json", "output.py", "rl_output.py", "Model.py"}

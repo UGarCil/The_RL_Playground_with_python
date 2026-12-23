@@ -1,8 +1,10 @@
 # Module guide: rlpp
 
-**Status: approved on 2026-12-23.** This is the target structure. Today only the folders have moved to `src/`; the code inside is unchanged.
+**Status: approved on 2026-12-23.** The code follows this structure since RLPP-02, and `tests/test_architecture.py` enforces it.
 
-## 1. Where the code is today
+## 1. Why it was split
+
+Before RLPP-02:
 
 | File | Holds | Problem |
 |---|---|---|
@@ -11,7 +13,7 @@
 | `rlpp_designer.py` | event wiring | Refers to buttons by number, one line per object type |
 | `processor.py`, `rl_processor.py` | config to script | Nearly the same code twice |
 
-Adding an object type today means editing all of these and both templates. The target is one module and the templates.
+Adding an object type meant editing all of these and both templates. Now it means one module and the templates.
 
 ## 2. Modules
 
@@ -44,6 +46,8 @@ flowchart TD
 ```
 
 There are no cycles, and only `designer` imports Qt.
+
+Two arrows are allowed but not used yet: `designer` → `exporter` arrives with RLPP-05, and `project_store` → `object_types` with RLPP-08.
 
 ## 4. Ownership
 

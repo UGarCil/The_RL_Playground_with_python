@@ -33,7 +33,7 @@ scale_factor0 = 1.0         # original size
 scale_factor1 = 1.21        # two scrolls up (1.1 * 1.1)
 
 # DD-03. CANVAS_OBJECT
-# canvas_object = GameObject(OBJECT_TYPE, SPRITE_PATH) with center, angle, SCALE_FACTOR
+# canvas_object = CanvasObject(OBJECT_TYPE, SPRITE_PATH) with center, angle, SCALE_FACTOR
 # interp. an object on the canvas. angle is clockwise, in degrees
 # Invariants: 0 <= angle < 360
 #             the image is DERIVED from the original sprite, SCALE_FACTOR and angle

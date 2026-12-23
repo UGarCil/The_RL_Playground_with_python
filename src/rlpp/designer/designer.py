@@ -1,0 +1,131 @@
+"""The main window: it turns what the student does into requests to the other modules. See designer.md."""
+import os
+import sys
+
+from PyQt5.QtCore import QRect, Qt, QTimer
+from PyQt5.QtGui import QKeySequence
+from PyQt5.QtWidgets import (QApplication, QFileDialog, QMainWindow, QMessageBox, QShortcut, QStatusBar,
+                             QTabWidget, QWidget)
+
+from rlpp.canvas import MOVE, SELECT, STAMP, Canvas
+from rlpp.config import ICONS_PATH, RESOURCES_PATH, SCALE_STEP
+from rlpp.designer.widgets import CanvasView, SpriteTab, icon_button
+from rlpp.object_types import types_by_tab
+from rlpp.project_store import save_project
+from rlpp.sprites import import_sprite
+
+WINDOW_SIZE = (937, 559)
+FRAME_MS = 30  # time between two drawings of the canvas
+FIRST_TAB = 3
+
+
+# CDD. MAIN_WINDOW
+# main_window = MainWindow()
+# interp. the designer. It owns the widgets and the last folder used. The drawing belongs to the CANVAS
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.canvas = Canvas()
+        self.last_folder = RESOURCES_PATH
+        self.setWindowTitle("Pygame Designer")
+        self.setFixedSize(*WINDOW_SIZE)
+        self.setStyleSheet("background-color: rgb(20,25,25)")
+        self.setCentralWidget(QWidget(self))
+        self.build_canvas_view()
+        self.build_tabs()
+        self.build_tools()
+        self.build_menus()
+        self.setStatusBar(QStatusBar(self))
+
+        QShortcut(QKeySequence("Escape"), self).activated.connect(lambda: self.canvas.use_tool(SELECT))
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(lambda: self.view.show_surface(self.canvas.render()))
+        self.timer.start(FRAME_MS)
+
+    # ---------- building the window ----------
+
+    def build_canvas_view(self):
+        self.view = CanvasView(self.centralWidget(), self.canvas.move_cursor)
+        self.view.setGeometry(QRect(10, 20, 641, 480))
+
+    # FD. build_tabs
+    # Signature: None -> None
+    def build_tabs(self):
+        '''Create one tab for each OBJECT_TYPE, with its default sprite'''
+        self.tabs = QTabWidget(self.centralWidget())
+        self.tabs.setGeometry(QRect(720, 10, 206, 491))
+        self.tabs.setStyleSheet("background-color: rgb(0, 30, 40);")
+        for object_type in types_by_tab():
+            self.tabs.addTab(self.build_tab(object_type), object_type.tab_title)
+        self.tabs.setCurrentIndex(FIRST_TAB)
+
+    def build_tab(self, object_type):
+        tab = SpriteTab(on_pick=lambda sprite_path: self.canvas.pick_sprite(sprite_path, object_type.name),
+                        on_add=lambda: self.add_sprite(tab))
+        tab.add_sprite(object_type.default_sprite)
+        return tab
+
+    def build_tools(self):
+        self.build_tool("select.png", 32, lambda: self.canvas.use_tool(SELECT))
+        self.build_tool("stamp.png", 90, lambda: self.canvas.use_tool(STAMP))
+        self.build_tool("trash.png", 150, lambda: self.canvas.remove_current())
+        self.build_tool("rotate.png", 210, lambda: self.canvas.turn_current())
+        self.build_tool("move.png", 270, lambda: self.canvas.use_tool(MOVE))
+
+    def build_tool(self, icon_name, y, on_click):
+        button = icon_button(self.centralWidget(), os.path.join(ICONS_PATH, icon_name), 30)
+        button.setGeometry(QRect(660, y, 51, 51))
+        button.setStyleSheet("background-color: rgb(20,35,32);")
+        button.clicked.connect(on_click)
+
+    def build_menus(self):
+        self.menuBar().setStyleSheet("color:white")
+        file_menu = self.menuBar().addMenu("File")
+        file_menu.addAction("New")   # R-13: not connected yet
+        file_menu.addAction("Load")  # R-13: not connected yet
+        export_menu = self.menuBar().addMenu("Export")
+        export_menu.addAction("As regular pygame objects").triggered.connect(lambda: self.save())
+        export_menu.addAction("As AI agents").triggered.connect(lambda: self.save())
+
+    # ---------- what the student asks for ----------
+
+    # FD. add_sprite
+    # Signature: SPRITE_TAB -> None
+    def add_sprite(self, tab):
+        '''Ask for an image, and offer it in a tab'''
+        path, _ = QFileDialog.getOpenFileName(self, "Select Image", self.last_folder,
+                                              "Images (*.png *.jpg *.jpeg);;All Files (*)")
+        if path:
+            self.last_folder = os.path.dirname(path)
+            tab.add_sprite(import_sprite(path))
+
+    # FD. save
+    # Signature: None -> None
+    def save(self):
+        '''Ask where to save the project, and save it'''
+        # the dialogs have no parent, so they don't inherit the dark colors of the window
+        path, _ = QFileDialog.getSaveFileName(None, "Save File", "config.json", "JSON Files (*.json);;All Files (*)")
+        if path:
+            saved_path = save_project(self.canvas.to_config(), path)
+            QMessageBox.information(None, "File Selected", f"File will be saved as: {saved_path}")
+
+    def mousePressEvent(self, event):
+        if self.view.cursor_inside and event.button() == Qt.LeftButton:
+            self.canvas.click()
+
+    def wheelEvent(self, event):
+        steps = event.angleDelta().y()
+        if self.view.cursor_inside and steps != 0:
+            self.canvas.scale_current(SCALE_STEP if steps > 0 else -SCALE_STEP)
+
+
+# FD. main
+# Signature: None -> None
+def main():
+    '''Open the designer, and wait until it is closed'''
+    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
+    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+    app = QApplication(sys.argv)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec_())

@@ -18,3 +18,17 @@
 
 **Approval (human)**
 - Dossier, data definitions, module guide and backlog approved, with the three answers in dossier §10: relative sprite paths, declining writes nothing, and one question for both RL files.
+
+## 2026-12-23 · Code split into modules (RLPP-02)
+
+**What changed**
+- `constants.py`, `mainUI.py` and the two processors became `config`, `object_types`, `canvas`, `sprites`, `project_store`, `exporter` and `designer`, each with its `.md`. `map_json` still works as the book teaches.
+- `tests/test_architecture.py` is the dependency gate: it fails if a module uses another one, Qt or OpenCV against the module guide, or has no document.
+
+**How it was checked**
+- The same script of clicks, scrolls, menus and saves ran on the old and the new designer. 40 of 44 files (screenshots, projects, scripts) were byte-identical.
+- The other 4 are screenshots of the Enemies tab. Its panel had a different layout from the other tabs, which cut off its "+" button. All tabs now share one class.
+
+**Findings**
+- Saving fails in a folder with accents, because OpenCV can't open those paths on Windows. Added to RLPP-03.
+- PyQt6 6.12 and PySide6 6.12 both open a window on this machine. Both need Python 3.10 or newer.
