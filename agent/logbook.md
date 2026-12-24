@@ -92,3 +92,13 @@ The 4 directions start more slowly and end at a similar level. Two seeds are too
 - **Control:** random safe moves win 73 to 76% of the 8 x 6 boards, so results there say little about the brain. In 20 x 15 they fill 18%, against 99% for the trained snake. Compare on the big board.
 - From the notes: the target network was essential, and the safety mask too. The trap penalty (-5) gave 0% wins, and the step penalty no clear change. The full-grid network was worse in the same time.
 - A wrong guess: that the rule blocked the last bite. Allowing it changed nothing. Failed games have 2 free cells and only one safe move at each step.
+
+## 2026-12-23 · Flappy Bird (RLPP-12)
+
+**Decisions (human):** the bird only changes its velocity, and its angle shows it. PIPES is a compound of two game objects, and the script places them: a random gap, the bottom pipe follows the top one, the first pair at 2/3 of the screen and a fixed spacing. The drawn positions are not used.
+
+- Real script, 9 brains, 6 games each after learning, stopped at 200 pairs: 36 of 54 games got to 200. Two of the nine birds stayed weak.
+- Random flaps: 1 in 30 learned best, and 1 in 2 almost nothing. The exported trainer passed almost no pipes in 60 000 moves (3 seeds).
+- **Learning and forgetting:** with rewards of 10 and a fixed learning rate, birds got worse after about 60 000 moves. Rewards of 1 and a fading rate fixed it. A smaller fixed rate alone didn't.
+- The drawn pipes were 225 and 240 px tall, too short for a gap near the edges. The script uses one scale for both (3.2).
+- The Snake tests no longer depend on the cell where the snake starts.

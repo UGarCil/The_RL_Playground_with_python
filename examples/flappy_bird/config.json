@@ -1,0 +1,38 @@
+{
+    "walls": [
+        {
+            "position": [
+                388,
+                15
+            ],
+            "angle": 0,
+            "img_path": "./images/pipe_2_32.png",
+            "object_type": "wall",
+            "scale_factor": 2.5937424601000023
+        },
+        {
+            "position": [
+                394,
+                470
+            ],
+            "angle": 0,
+            "img_path": "./images/pipe_1_32.png",
+            "object_type": "wall",
+            "scale_factor": 2.7683762868218307
+        }
+    ],
+    "agents": [
+        {
+            "position": [
+                139,
+                229
+            ],
+            "angle": 0,
+            "img_path": "./images/0_32.png",
+            "object_type": "agent",
+            "scale_factor": 1.9487171000000014
+        }
+    ],
+    "foods": [],
+    "enemies": []
+}

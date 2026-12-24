@@ -12,6 +12,7 @@
 | RLPP-06 | Snake from the book runs and learns, in `examples/snake` | R-12 | RLPP-03, RLPP-05 | done |
 | RLPP-07 | A second Snake senses how much free space each move leaves, compared with the first | G-03 | RLPP-06 | done |
 | RLPP-11 | A third Snake can fill the whole board | G-03 | RLPP-07 | done |
+| RLPP-12 | Flappy Bird runs and learns, with the pipes as a compound (PIPES) | G-03 | RLPP-05 | done |
 | RLPP-08 | New and Load work in the File menu | R-13 | RLPP-02 | proposed |
 | RLPP-10 | The designer runs on Qt 6 (PySide6) | NFR-01 | RLPP-02 | done |
 | RLPP-09 | An agent can use a model served by LM Studio as its brain | G-05 | RLPP-06 | idea |

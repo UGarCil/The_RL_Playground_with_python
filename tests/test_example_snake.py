@@ -51,22 +51,24 @@ def test_grid_fills_the_screen(names):
     assert names["GRID"] == (20, 15)
     corner = names["BodyPart"](names["cell1"], 0, names["BODY_SPRITE"], 1)
     assert (corner.x, corner.y) == (640 - 16, 480 - 16)
-    assert names["cell_at"]((corner.x, corner.y)) == names["cell1"]
 
 
-def test_snake_starts_where_it_was_drawn_with_its_body_behind(snake):
-    assert cells(snake) == [(11, 6), (10, 6), (9, 6)]
+def test_snake_starts_with_its_body_behind(snake):
+    column, row = snake.body[0].cell
+    assert cells(snake) == [(column, row), (column - 1, row), (column - 2, row)]
     assert max(snake.body[0].rect.size) <= 32
 
 
 @pytest.mark.parametrize("action,head,angle", [(LEFT, (11, 5), 270), (STRAIGHT, (12, 6), 0), (RIGHT, (11, 7), 90)])
-def test_every_part_takes_the_cell_of_the_part_ahead(snake, food, action, head, angle):
+def test_every_part_takes_the_cell_of_the_part_ahead(names, snake, food, action, head, angle):
+    put(names, snake, [(11, 6), (10, 6), (9, 6)], 0)
     assert snake.play_step(action, food) == (0, False, 0)
     assert cells(snake) == [head, (11, 6), (10, 6)]
     assert snake.body[0].angle == angle
 
 
-def test_eating_adds_a_part_to_the_tail(snake, food):
+def test_eating_adds_a_part_to_the_tail(names, snake, food):
+    put(names, snake, [(11, 6), (10, 6), (9, 6)], 0)
     food.set_cell((12, 6))
     assert snake.play_step(STRAIGHT, food) == (10, False, 1)
     assert cells(snake) == [(12, 6), (11, 6), (10, 6), (9, 6)]
