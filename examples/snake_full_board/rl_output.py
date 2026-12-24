@@ -9,17 +9,17 @@ import math
 
 os.chdir(os.path.dirname(os.path.abspath(__file__))) # look for the images next to this file, wherever it is run from
 
-SCREEN = (640,480)
 MAX_MEMORY = 100_000
 BATCH_SIZE = 64 # small batches, many times (see TRAIN_EVERY)
 LR = 0.0005
 WORLD_STATES = 13 # danger: left, ahead, right. Food: ahead, right, behind, left. Free space: left, ahead, right. Way out: left, ahead, right
 ACTION_STATES = 3 # turn left, go straight, turn right
-FPS = 0 # frames per second. 0 means no limit (fastest training); try 60 to watch your agent
+FPS = 30 # frames per second. 0 means no limit (fastest training); try 60 to watch your agent
 
 # The world is a grid. A position in the game is a CELL, and pixels are only calculated to draw it
-CELL_SIZE = 32
-GRID = (SCREEN[0]//CELL_SIZE, SCREEN[1]//CELL_SIZE) # 20 columns, 15 rows
+GRID = (20, 15) # columns, rows
+CELL_SIZE = 32 # pixels on each side of a cell
+SCREEN = (GRID[0]*CELL_SIZE, GRID[1]*CELL_SIZE) # the screen is as big as the grid
 
 # The snake goes to SCHOOL first: it learns in a small grid, where a snake is long very soon. Then it plays in the
 # whole GRID with what it learned. It works because every sense is a yes/no or a fraction, so none depends on the size
@@ -40,16 +40,14 @@ BODY_SPRITE = "./images/bp1_32.png"
 cell0 = (0,0)
 cell1 = (GRID[0]-1, GRID[1]-1) # bottom right corner
 
+
+DIRECTIONS = [(1,0), (0,1), (-1,0), (0,-1)] # RIGHT, DOWN, LEFT, UP
+
 # DD. DIRECTION
 # direction = int, one of 0, 1, 2, 3
 # interp. where the snake is going: an index of DIRECTIONS. Adding 1 turns right, and subtracting 1 turns left
-DIRECTIONS = [(1,0), (0,1), (-1,0), (0,-1)] # RIGHT, DOWN, LEFT, UP
-
-# FD. cell_at()
-# Signature: (x, y) -> CELL
-# purp. find the cell that contains a pixel
-def cell_at(position):
-    return (int(position[0]//CELL_SIZE), int(position[1]//CELL_SIZE))
+direction0 = 0 # going RIGHT
+direction1 = 1 # going DOWN
 
 # FD. is_inside()
 # Signature: (CELL, (int, int)) -> bool
@@ -158,8 +156,8 @@ class BodyPart(GameObject):
 # - grid: (columns, rows) of the world where it lives now: SCHOOL_GRID or GRID
 # - n_moves: number of moves in its whole life. It decides when to leave school
 class Agent(GameObject):
-    def __init__(self, position, angle, object_type, img_path, scale_factor):
-        super().__init__(position, angle, "agent", img_path, scale_factor)
+    def __init__(self, angle, object_type, img_path, scale_factor):
+        super().__init__((0,0), angle, "agent", img_path, scale_factor)
         self.n_games = 0
         self.epsilon = 0 # randomness
         self.gamma = 0.99 # discount rate. High, because in a long game the consequences come much later
@@ -395,9 +393,9 @@ class Wall(GameObject):
 # food = Food()
 # interp. a game object optimized to work as food:
 class Food(GameObject):
-    def __init__(self, position, angle, object_type, img_path, scale_factor):
-        super().__init__(position, angle, "food", img_path, scale_factor)
-        self.set_cell(cell_at(position))
+    def __init__(self, angle, object_type, img_path, scale_factor):
+        super().__init__((0,0), angle, "food", img_path, scale_factor)
+        self.set_cell(cell0) # for now: the game manager moves it to a random free cell
 
 # DD. ENEMY
 # enemy = Enemy()
@@ -419,7 +417,7 @@ class GameManager():
         self.n_wins = 0 # full boards, after school
         self.last_filled = 0 # part of the board that was filled in the last game, from 0 to 1
         self.agents=[]
-        self.go_agent_0 = Agent([368, 208],0,"agent",r"./images/head_32.png",abs(1.331));self.agents.append(self.go_agent_0)
+        self.go_agent_0 = Agent(0,"agent",r"./images/head_32.png",abs(1.331));self.agents.append(self.go_agent_0)
         self.enemies=[]
         self.static_game_objects = [self.agents,self.enemies]
         
@@ -431,7 +429,7 @@ class GameManager():
         self.resetTimer = 1_000
         self.walls=[]
         self.foods=[]
-        self.go_food_0 = Food([560, 80],0,"food",r"./images/fd_32.png",abs(1.331));self.foods.append(self.go_food_0)
+        self.go_food_0 = Food(0,"food",r"./images/fd_32.png",abs(1.331));self.foods.append(self.go_food_0)
         self.all_game_objects = self.static_game_objects + [self.walls,self.foods]
  
         for logo in self.all_game_objects:

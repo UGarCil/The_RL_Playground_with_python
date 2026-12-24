@@ -9,17 +9,17 @@ import math
 
 os.chdir(os.path.dirname(os.path.abspath(__file__))) # look for the images next to this file, wherever it is run from
 
-SCREEN = (640,480)
 MAX_MEMORY = 100_000
 BATCH_SIZE = 1000
 LR = 0.001
 WORLD_STATES = 7 # danger: left, ahead, right. Food: ahead, right, behind, left
 ACTION_STATES = 3 # turn left, go straight, turn right
-FPS = 0 # frames per second. 0 means no limit (fastest training); try 60 to watch your agent
+FPS = 30 # frames per second. 0 means no limit (fastest training); try 60 to watch your agent
 
 # The world is a grid. A position in the game is a CELL, and pixels are only calculated to draw it
-CELL_SIZE = 32
-GRID = (SCREEN[0]//CELL_SIZE, SCREEN[1]//CELL_SIZE) # 20 columns, 15 rows
+GRID = (20, 15) # columns, rows
+CELL_SIZE = 32 # pixels on each side of a cell
+SCREEN = (GRID[0]*CELL_SIZE, GRID[1]*CELL_SIZE) # the screen is as big as the grid
 START_LENGTH = 3 # parts of the snake when a game begins, counting the head
 PATIENCE = 100 # moves without food that the snake survives, for each part of its body
 BODY_SPRITE = "./images/bp1_32.png"
@@ -31,16 +31,18 @@ BODY_SPRITE = "./images/bp1_32.png"
 cell0 = (0,0)
 cell1 = (GRID[0]-1, GRID[1]-1) # bottom right corner
 
+# DD. STEP
+# step = (int, int)
+# interp. the columns and rows that one move adds to a CELL
+step0 = (1,0) # one column to the right
+step1 = (0,-1) # one row up
+
 # DD. DIRECTION
 # direction = int, one of 0, 1, 2, 3
-# interp. where the snake is going: an index of DIRECTIONS. Adding 1 turns right, and subtracting 1 turns left
+# interp. where the snake is going: an index of DIRECTIONS, the STEP of each way. Adding 1 turns right, and subtracting 1 turns left
+direction0 = 0 # RIGHT
+direction1 = 3 # UP
 DIRECTIONS = [(1,0), (0,1), (-1,0), (0,-1)] # RIGHT, DOWN, LEFT, UP
-
-# FD. cell_at()
-# Signature: (x, y) -> CELL
-# purp. find the cell that contains a pixel
-def cell_at(position):
-    return (int(position[0]//CELL_SIZE), int(position[1]//CELL_SIZE))
 
 # FD. is_inside()
 # Signature: CELL -> bool
@@ -147,8 +149,8 @@ class BodyPart(GameObject):
 # - direction: DIRECTION where the head is going
 # - hunger: number of moves since the last time it ate
 class Agent(GameObject):
-    def __init__(self, position, angle, object_type, img_path, scale_factor):
-        super().__init__(position, angle, "agent", img_path, scale_factor)
+    def __init__(self, angle, object_type, img_path, scale_factor):
+        super().__init__((0,0), angle, "agent", img_path, scale_factor)
         self.n_games = 0
         self.epsilon = 0 # randomness
         self.gamma = 0.96 # discount rate
@@ -156,14 +158,14 @@ class Agent(GameObject):
         self.model = Linear_QNet(WORLD_STATES, 256, ACTION_STATES)
         self.trainer = QTrainer(self.model, lr=LR, gamma=self.gamma)
     
-    # a new snake, in the cell where the head was drawn, with the body behind it
+    # a new snake in the middle of the grid, with the body behind it
     def reset(self):
         super().reset()
         self.isDead = False
         self.score = 0
         self.hunger = 0
         self.direction = self.orig_angle//90
-        column, row = cell_at(self.orig_position)
+        column, row = GRID[0]//2, GRID[1]//2
         dx, dy = DIRECTIONS[self.direction]
         self.body = [BodyPart((column, row), self.orig_angle, self.image_path, self.orig_scale)]
         for i in range(1, START_LENGTH):
@@ -295,9 +297,9 @@ class Wall(GameObject):
 # food = Food()
 # interp. a game object optimized to work as food:
 class Food(GameObject):
-    def __init__(self, position, angle, object_type, img_path, scale_factor):
-        super().__init__(position, angle, "food", img_path, scale_factor)
-        self.set_cell(cell_at(position))
+    def __init__(self, angle, object_type, img_path, scale_factor):
+        super().__init__((0,0), angle, "food", img_path, scale_factor)
+        self.set_cell(cell0) # for now: the game manager moves it to a random free cell
 
 # DD. ENEMY
 # enemy = Enemy()
@@ -318,7 +320,7 @@ class GameManager():
         self.n_games = 0
         self.record = 0
         self.agents=[]
-        self.go_agent_0 = Agent([368, 208],0,"agent",r"./images/head_32.png",abs(1.331));self.agents.append(self.go_agent_0)
+        self.go_agent_0 = Agent(0,"agent",r"./images/head_32.png",abs(1.331));self.agents.append(self.go_agent_0)
         self.enemies=[]
         self.static_game_objects = [self.agents,self.enemies]
         
@@ -330,7 +332,7 @@ class GameManager():
         self.resetTimer = 1_000
         self.walls=[]
         self.foods=[]
-        self.go_food_0 = Food([560, 80],0,"food",r"./images/fd_32.png",abs(1.331));self.foods.append(self.go_food_0)
+        self.go_food_0 = Food(0,"food",r"./images/fd_32.png",abs(1.331));self.foods.append(self.go_food_0)
         self.all_game_objects = self.static_game_objects + [self.walls,self.foods]
  
         for logo in self.all_game_objects:
