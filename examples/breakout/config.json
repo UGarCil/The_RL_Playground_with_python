@@ -1,0 +1,69 @@
+{
+    "walls": [
+        {
+            "position": [
+                38,
+                20
+            ],
+            "angle": 0,
+            "img_path": "./images/128_block_green_32.png",
+            "object_type": "wall",
+            "scale_factor": 1
+        },
+        {
+            "position": [
+                105,
+                20
+            ],
+            "angle": 0,
+            "img_path": "./images/128_block_orange_32.png",
+            "object_type": "wall",
+            "scale_factor": 1
+        },
+        {
+            "position": [
+                172,
+                20
+            ],
+            "angle": 0,
+            "img_path": "./images/128_block_red_32.png",
+            "object_type": "wall",
+            "scale_factor": 1
+        },
+        {
+            "position": [
+                240,
+                19
+            ],
+            "angle": 0,
+            "img_path": "./images/128_block_teal_32.png",
+            "object_type": "wall",
+            "scale_factor": 1
+        }
+    ],
+    "agents": [
+        {
+            "position": [
+                84,
+                453
+            ],
+            "angle": 0,
+            "img_path": "./images/128_bar_32.png",
+            "object_type": "agent",
+            "scale_factor": 3.0452139155040134
+        }
+    ],
+    "foods": [
+        {
+            "position": [
+                158,
+                271
+            ],
+            "angle": 0,
+            "img_path": "./images/128_ball_32.png",
+            "object_type": "food",
+            "scale_factor": 0.5845851000000002
+        }
+    ],
+    "enemies": []
+}

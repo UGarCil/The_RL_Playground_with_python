@@ -102,3 +102,13 @@ The 4 directions start more slowly and end at a similar level. Two seeds are too
 - **Learning and forgetting:** with rewards of 10 and a fixed learning rate, birds got worse after about 60 000 moves. Rewards of 1 and a fading rate fixed it. A smaller fixed rate alone didn't.
 - The drawn pipes were 225 and 240 px tall, too short for a gap near the edges. The script uses one scale for both (3.2).
 - The Snake tests no longer depend on the cell where the snake starts.
+
+## 2026-12-23 · Breakout (RLPP-13)
+
+**Decisions (human):** the color of a block is its strength, the ball collides with its radius, and the blocks form a list (ROW, GRID) that decides the width of the screen.
+
+- Real script, 9 paddles, 10 games each after learning: 90 of 90 won, in about 24 000 frames per game.
+- **Control:** a rule written by hand that follows the ball also wins always, in about 17 000 frames. So the brain learned to return the ball, not to aim.
+- One decision every 4 frames was the big change. A reward for each block made it worse, and so did seeing the blocks (4 seeds each; numbers in the README of the example).
+- A broken block stays in the GRID with strength 0, so its place never changes.
+- Brains saved with the S key are ignored by git (`examples/*/model/`).
