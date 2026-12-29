@@ -112,3 +112,15 @@ The 4 directions start more slowly and end at a similar level. Two seeds are too
 - One decision every 4 frames was the big change. A reward for each block made it worse, and so did seeing the blocks (4 seeds each; numbers in the README of the example).
 - A broken block stays in the GRID with strength 0, so its place never changes.
 - Brains saved with the S key are ignored by git (`examples/*/model/`).
+
+## 2026-12-24 · Export for LM Studio, and a Snake that uses it (RLPP-09)
+
+**Decisions (human):** a third export, "As LMStudio endpoint", with a brain file that asks LM Studio in the place of `Linear_QNet`. The model for the tests is `google/gemma-4-e4b`.
+
+- `llm_output.py` and `Brain.py`. The game waits for each answer. No PyTorch and no new library.
+- The classes that both agent scripts share moved to their own templates. The export for AI agents didn't change by a single byte.
+- Limiting the answers to a list of actions gave no wrong answers, and stopped Gemma from thinking first: about 0.15 s per move, against up to 1.7 s. Turning reasoning off with `reasoning_effort` was slower, and it walked into danger in 1 of 4 questions, so it isn't used.
+- **The words matter more than expected:** 7.8 to 29.1 pieces of food per game with the same model and the same senses. The table is in the README of the example.
+- **Controls**, 150 games each: Gemma 26.1, a rule written by hand 23.7 (another order of the same rule got 31.5 in 60 games), random safe moves 1.1. It plays like a good rule.
+- With these senses there are 64 states, so asking about each one once is enough to measure many games. 285 live moves gave the same answers as that table.
+- The tests use a small fake server, so they need neither LM Studio nor a model.

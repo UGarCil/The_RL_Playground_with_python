@@ -38,8 +38,9 @@ def test_clicks_on_a_sprite_and_on_the_canvas_place_an_object(window, qt_app, ta
     assert len(window.canvas.objects[name]) == 1
 
 
-MENU = {"regular": "As regular pygame objects", "rl": "As AI agents"}
-FILES = {"regular": {"output.py"}, "rl": {"rl_output.py", "Model.py"}}
+MENU = {"regular": "As regular pygame objects", "rl": "As AI agents", "llm": "As LMStudio endpoint"}
+FILES = {"regular": {"output.py"}, "rl": {"rl_output.py", "Model.py"},
+         "llm": {"llm_output.py", "Brain.py"}}
 YES, NO = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
 
 
@@ -116,7 +117,7 @@ def test_a_game_runs_after_its_folder_is_moved(window, export, tmp_path, kind):
     moved.mkdir()
     for path in [p for p in tmp_path.iterdir() if p != moved]:
         path.rename(moved / path.name)
-    script = moved / ("output.py" if kind == "regular" else "rl_output.py")
+    script = moved / {"regular": "output.py", "rl": "rl_output.py", "llm": "llm_output.py"}[kind]
     # stop at the first frame, as if the student closed the window
     script.write_text(script.read_text(encoding="utf-8").replace(
         "while True:", "pygame.event.post(pygame.event.Event(pygame.QUIT))\nwhile True:"), encoding="utf-8")

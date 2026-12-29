@@ -54,7 +54,8 @@ sprite_path0 = "./images/agent_0.png"
 config0 = {"walls": [], "agents": [], "foods": [], "enemies": []}
 
 # DD-06. SCRIPT
-# script = one of "regular" (output.py), "rl" (rl_output.py and Model.py)
+# script = one of "regular" (output.py), "rl" (rl_output.py and Model.py),
+#          "llm" (llm_output.py and Brain.py)
 # interp. the program given to the student. From then on, the student is its only writer
 # owner: exporter
 ```
@@ -110,6 +111,10 @@ These names are taught in the book (A-02).
 # interp. a body that senses, decides and learns
 # Senses and "prepare to feed into the model" methods live here, written by the student
 # Invariants: len(get_state()) == WORLD_STATES, len(action) == ACTION_STATES
+
+# In the "llm" script the brain is an LLM_BRAIN(RULES, ACTIONS, MODEL): it doesn't learn, so it has
+# no memory and no trainer, and get_state() returns a STATE = {name of the fact: value}, for the model to read.
+# Invariant for both brains: get_action(state) returns a one-hot action
 
 # DD-12. TRANSITION
 # transition = (state, action, reward, next_state, done)

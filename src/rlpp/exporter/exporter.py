@@ -8,10 +8,12 @@ TEMPLATES_PATH = os.path.join(os.path.dirname(__file__), "templates")
 INDENT = " " * 8  # the lists are created inside a method of the GameManager
 
 # DD-06. SCRIPT
-# script = one of REGULAR, RL
-# interp. the kind of program to write: a plain pygame game, or one with agents that learn
+# script = one of REGULAR, RL, LLM
+# interp. the kind of program to write: a plain pygame game, one with agents that learn,
+# or one with agents that ask a language model in LM Studio
 REGULAR = "regular"
 RL = "rl"
+LLM = "llm"
 
 # DD. SCRIPT_FILES
 # script_files = {SCRIPT: {file name: template name}}
@@ -19,6 +21,7 @@ RL = "rl"
 SCRIPT_FILES = {
     REGULAR: {"output.py": "regular.txt"},
     RL: {"rl_output.py": "rl_game_manager.txt", "Model.py": "rl_model.txt"},
+    LLM: {"llm_output.py": "llm_game_manager.txt", "Brain.py": "llm_brain.txt"},
 }
 
 
@@ -70,6 +73,14 @@ def is_kept(list_name):
 
 # ---------- atomic algorithms: the files ----------
 
+# FD. read_template
+# Signature: str -> str
+def read_template(template_name):
+    '''The text of a template'''
+    with open(os.path.join(TEMPLATES_PATH, template_name), encoding="utf-8") as template:
+        return template.read()
+
+
 # FD. script_paths
 # Signature: str, SCRIPT -> [str, ...]
 def script_paths(config_path, script):
@@ -97,17 +108,20 @@ def regular_blocks(config):
     }
 
 
-# FD. rl_blocks
+# FD. agent_blocks
 # Signature: CONFIG -> {str: str}
-def rl_blocks(config):
-    '''The code that replaces each <<mark>> of the RL template
+def agent_blocks(config):
+    '''The code that replaces each <<mark>> of the templates with agents, whatever their brain is
     Algorithm:
+        take the classes that don't depend on the brain from their own templates
         separate the lists that are kept between games (so agents remember) from those built again
         write each group in its own block
     '''
     kept = {name: objects for name, objects in config.items() if is_kept(name)}
     rebuilt = {name: objects for name, objects in config.items() if not is_kept(name)}
     return {
+        "<<game_object>>": read_template("game_object.txt"),
+        "<<other_objects>>": read_template("other_objects.txt"),
         "<<embed_static_game_objects>>":
             lists_code(kept) + f"{INDENT}self.static_game_objects = [{names_code(kept)}]\n",
         "<<embed_dynamic_game_objects>>":
@@ -116,7 +130,7 @@ def rl_blocks(config):
     }
 
 
-BLOCKS = {REGULAR: regular_blocks, RL: rl_blocks}
+BLOCKS = {REGULAR: regular_blocks, RL: agent_blocks, LLM: agent_blocks}
 
 
 # FD. export
@@ -137,8 +151,7 @@ def export(config_path, script):
     blocks = BLOCKS[script](config)
     paths = script_paths(config_path, script)
     for path, template_name in zip(paths, SCRIPT_FILES[script].values()):
-        with open(os.path.join(TEMPLATES_PATH, template_name), encoding="utf-8") as template:
-            code = template.read()
+        code = read_template(template_name)
         for mark, block in blocks.items():
             code = code.replace(mark, block)
         with open(path, "w", encoding="utf-8") as script_file:

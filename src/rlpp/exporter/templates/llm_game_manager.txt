@@ -1,0 +1,112 @@
+import pygame 
+import os 
+from Brain import LLMBrain
+import math
+
+os.chdir(os.path.dirname(os.path.abspath(__file__))) # look for the images next to this file, wherever it is run from
+
+SCREEN = (640,480)
+FPS = 0 # frames per second. 0 means no limit: the game goes as fast as the language model answers
+
+# DD. RULES
+# rules = str
+# interp. the game explained in plain words. It is all that the language model knows about it, so say how to win and how to lose
+RULES = "You control an agent in a game. Choose its next action."
+
+# DD. ACTIONS
+# actions = [str, ...]
+# interp. the name of every action, in the same order as the action array: the first one is [1,0,0]
+ACTIONS = ["LEFT", "STRAIGHT", "RIGHT"]
+
+MODEL = "" # name of a model of LM Studio, e.g. "google/gemma-4-e4b". "" means the one that is loaded
+
+<<game_object>># DD. AGENT
+# agent = Agent()
+# interp. a game object that asks a language model what to do:
+class Agent(GameObject):
+    def __init__(self, position, angle, object_type, img_path, scale_factor):
+        super().__init__(position, angle, "agent", img_path, scale_factor)
+        self.n_games = 0
+        self.brain = LLMBrain(RULES, ACTIONS, MODEL)
+    
+    def reset(self):
+        super().reset()
+        self.isDead = False
+
+    # describe the agent's state in the world, as {name of the fact: value}. Use names that a person would understand
+    def get_state(self):
+        state = {"danger ahead": False}
+        return state
+
+    # ask the brain. The answer is an action array, e.g. [0,1,0]
+    def get_action(self, state):
+        return self.brain.choose(state)
+
+    def play_step(self,action):
+        reward = 0
+        score = 0
+        return reward, self.isDead, score
+        
+
+<<other_objects>># DD. GAME_MANAGER
+# game = GameManager()
+# interp. main container for our game in pygame
+class GameManager():
+    def __init__(self):
+        self.display = pygame.display.set_mode(SCREEN)
+        self.clock = pygame.time.Clock()
+        self.n_games = 0
+<<embed_static_game_objects>>        
+        self.reset()
+    
+    def reset(self):
+        self.score = 0
+        self.timer = 0
+        self.resetTimer = 1_000
+<<embed_dynamic_game_objects>> 
+        for logo in self.all_game_objects:
+            for go in logo:
+                go.reset()
+        
+    def draw(self):
+        self.display.fill("#1e1e1e")
+        for logo in gameManager.all_game_objects:
+            for go in logo:
+                go.draw(self.display)
+        pygame.display.flip()
+
+    def update(self):
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                raise SystemExit #close the program without errors
+        for agent in self.agents:
+            if not agent.isDead:
+                # describe the environment in words
+                state = agent.get_state()
+                # ask the language model for a move. The game waits for the answer
+                new_move = agent.get_action(state)
+                # apply the move
+                reward, done, score = agent.play_step(new_move)
+            
+        # if the game is out of agents, then game is over. Reset the game
+        agents_alive = sum([1 for agent in self.agents if not agent.isDead])
+        if agents_alive == 0:
+            self.reset()
+            for agent in self.agents:
+                agent.n_games += 1
+
+    
+
+
+    
+gameManager = GameManager()
+############### CODE ###################
+
+while True:
+    gameManager.draw()
+    gameManager.update()
+    gameManager.clock.tick(FPS)
+    
+
+        

@@ -2,7 +2,7 @@
 import pygame
 import pytest
 
-KINDS = ["regular", "rl"]
+KINDS = ["regular", "rl", "llm"]
 
 
 @pytest.mark.req("R-05")

@@ -1,0 +1,23 @@
+# DD. WALL
+# wall = Wall()
+# interp. a game object optimized to work as a wall:
+class Wall(GameObject):
+    def __init__(self, position, angle, object_type, img_path, scale_factor):
+        super().__init__(position, angle, "wall", img_path, scale_factor)
+        
+# DD. FOOD
+# food = Food()
+# interp. a game object optimized to work as food:
+class Food(GameObject):
+    def __init__(self, position, angle, object_type, img_path, scale_factor):
+        super().__init__(position, angle, "food", img_path, scale_factor)
+
+# DD. ENEMY
+# enemy = Enemy()
+# interp. a game object optimized to work as food:
+class Enemy(GameObject):
+    def __init__(self, position, angle, object_type, img_path, scale_factor):
+        super().__init__(position, angle, "enemy", img_path, scale_factor)
+
+
+

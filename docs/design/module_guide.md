@@ -25,12 +25,12 @@ Adding an object type meant editing all of these and both templates. Now it mean
 | M-04 | `canvas` | behaviour | How the tools change the canvas | Pick, click, turn, scale, remove, draw | R-01, R-02, R-03 | AC-07 |
 | M-05 | `project_store` | software decision | The layout of `config.json` | Save and load a canvas | R-04, R-13 | AC-02 |
 | M-06 | `exporter` | behaviour | The text of the scripts | `export(config_path, kind)`, and which files it would replace | R-05 to R-10 | AC-03 |
-| M-07 | `brain` template | software decision | How an agent learns | `Model.py` | R-07 | AC-04 |
+| M-07 | `brain` templates | software decision | How an agent learns, or how a language model is asked | `Model.py`, `Brain.py` | R-07, G-05 | AC-04 |
 | M-08 | `designer` | environment | Qt | The window, its dialogs and the menus | R-01, R-08, R-09, R-13 | AC-05 |
 
 - `exporter` never opens a dialog. It reports which files already exist, and `designer` asks the student. This keeps it usable from a script and testable without a screen.
 - `rlpp.processor.map_json` and `rlpp.rl_processor.map_json` stay as one-line calls to `exporter` (R-10).
-- AC-04 isn't fully hidden yet: `get_action` and the training calls are in the `Agent` template. RLPP-09 should settle that boundary, once we know what a language model needs.
+- AC-04: the boundary between an agent and its brain is `get_action(state)`, which returns an action array (RLPP-09). Each kind of brain has its own script, because a brain that learns also needs the training calls and a language model needs its state in words. The classes that don't depend on the brain are written once, in templates that both scripts share.
 
 ## 3. Uses
 

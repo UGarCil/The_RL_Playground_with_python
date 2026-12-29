@@ -9,10 +9,12 @@ import json
 import sys
 
 import pytest
+from fake_lm_studio import FakeLMStudio
 from PySide6.QtWidgets import QApplication
 
 from rlpp.canvas import Canvas
 from rlpp.config import RESOURCES_PATH as SPRITES
+from rlpp.exporter import LLM, export
 from rlpp.processor import map_json as export_regular
 from rlpp.rl_processor import map_json as export_rl
 
@@ -55,6 +57,15 @@ def config_file(canvas, tmp_path):
 
 
 @pytest.fixture
+def lm_studio(monkeypatch):
+    """A fake LM Studio. Call connect() after the script has imported its Brain, so it never asks the real one."""
+    fake = FakeLMStudio()
+    fake.connect = lambda: monkeypatch.setattr(sys.modules["Brain"], "URL", fake.url)
+    yield fake
+    fake.close()
+
+
+@pytest.fixture
 def run_export(config_file, tmp_path, monkeypatch):
     """Export the canvas and run the script up to its endless loop. Returns its names."""
     def _run(kind):
@@ -62,6 +73,11 @@ def run_export(config_file, tmp_path, monkeypatch):
         if kind == "regular":
             export_regular(str(path))
             script = tmp_path / "output.py"
+        elif kind == "llm":
+            export(str(path), LLM)
+            script = tmp_path / "llm_output.py"
+            monkeypatch.syspath_prepend(str(tmp_path))
+            sys.modules.pop("Brain", None)
         else:
             pytest.importorskip("torch")
             export_rl(str(path))

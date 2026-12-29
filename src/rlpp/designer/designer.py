@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QMainWindow, QMessageB
 from rlpp.canvas import MOVE, SELECT, STAMP, Canvas
 from rlpp.config import ICONS_PATH, RESOURCES_PATH, SCALE_STEP
 from rlpp.designer.widgets import CanvasView, SpriteTab, icon_button
-from rlpp.exporter import REGULAR, RL, existing_scripts, export
+from rlpp.exporter import LLM, REGULAR, RL, existing_scripts, export
 from rlpp.object_types import types_by_tab
 from rlpp.project_store import save_project
 from rlpp.sprites import import_sprite
@@ -87,6 +87,7 @@ class MainWindow(QMainWindow):
         export_menu = self.menuBar().addMenu("Export")
         export_menu.addAction("As regular pygame objects").triggered.connect(lambda: self.export(REGULAR))
         export_menu.addAction("As AI agents").triggered.connect(lambda: self.export(RL))
+        export_menu.addAction("As LMStudio endpoint").triggered.connect(lambda: self.export(LLM))
 
     # ---------- what the student asks for ----------
 
