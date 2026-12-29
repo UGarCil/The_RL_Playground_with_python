@@ -1,0 +1,153 @@
+import pygame 
+import os 
+import numpy as np 
+import torch
+import random
+from collections import deque
+from Model import Linear_QNet, QTrainer
+import math
+
+os.chdir(os.path.dirname(os.path.abspath(__file__))) # look for the images next to this file, wherever it is run from
+
+SCREEN = (640,480)
+MAX_MEMORY = 100_000
+BATCH_SIZE = 1000
+LR = 0.001
+WORLD_STATES = 4
+ACTION_STATES = 3
+FPS = 0 # frames per second. 0 means no limit (fastest training); try 60 to watch your agent
+
+<<game_object>># DD. AGENT
+# agent = Agent()
+# interp. a game object optimized to work as an agent:
+class Agent(GameObject):
+    def __init__(self, position, angle, object_type, img_path, scale_factor):
+        super().__init__(position, angle, "agent", img_path, scale_factor)
+        self.n_games = 0
+        self.epsilon = 0 # randomness
+        self.gamma = 0.96 # discount rate
+        self.memory = deque(maxlen=MAX_MEMORY) # popleft()
+        self.model = Linear_QNet(WORLD_STATES, 256, ACTION_STATES)
+        self.trainer = QTrainer(self.model, lr=LR, gamma=self.gamma)
+    
+    def reset(self):
+        super().reset()
+        self.isDead = False
+
+    # get a numerical interpretation of the agent's state in the world
+    def get_state(self):
+        state = [0,0,0,0]
+        return np.array(state, dtype=float)
+
+    def remember(self, state, action, reward, next_state, done):
+        self.memory.append((state, action, reward, next_state, done)) # popleft if MAX_MEMORY is reached
+
+    def train_long_memory(self):
+        if len(self.memory) > BATCH_SIZE:
+            mini_sample = random.sample(self.memory, BATCH_SIZE) # list of tuples
+        else:
+            mini_sample = self.memory
+
+        states, actions, rewards, next_states, dones = zip(*mini_sample)
+        self.trainer.train_step(states, actions, rewards, next_states, dones)
+        #for state, action, reward, nexrt_state, done in mini_sample:
+        #    self.trainer.train_step(state, action, reward, next_state, done)
+
+    def train_short_memory(self, state, action, reward, next_state, done):
+        self.trainer.train_step(state, action, reward, next_state, done)
+
+    def get_action(self, state):
+        # random moves: tradeoff exploration / exploitation
+        self.epsilon = 120 - self.n_games
+        action_array = [0 for _ in range(ACTION_STATES)]
+        if random.randint(0, 200) < self.epsilon:
+            idx_ = random.randint(0, ACTION_STATES-1)
+            action_array[idx_] = 1
+            return action_array
+        else:
+            state0 = torch.tensor(state,dtype=torch.float)
+            prediction = self.model(state0)
+            actionIdx = int(torch.argmax(prediction).item())
+            action_array[actionIdx] = 1
+            # print(actionIdx)
+            return action_array
+
+    def play_step(self,action):
+        reward = 0
+        score = 0
+        return reward, self.isDead, score
+        
+
+<<other_objects>># DD. GAME_MANAGER
+# game = GameManager()
+# interp. main container for our game in pygame
+class GameManager():
+    def __init__(self):
+        self.display = pygame.display.set_mode(SCREEN)
+        self.clock = pygame.time.Clock()
+        self.n_games = 0
+<<embed_static_game_objects>>        
+        self.reset()
+    
+    def reset(self):
+        self.score = 0
+        self.timer = 0
+        self.resetTimer = 1_000
+<<embed_dynamic_game_objects>> 
+        for logo in self.all_game_objects:
+            for go in logo:
+                go.reset()
+        
+    def draw(self):
+        self.display.fill("#1e1e1e")
+        for logo in gameManager.all_game_objects:
+            for go in logo:
+                go.draw(self.display)
+        pygame.display.flip()
+
+    def update(self):
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                raise SystemExit #close the program without errors
+            # press S to save what each agent has learned, inside the folder "model"
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_s:
+                for idx, agent in enumerate(self.agents):
+                    agent.model.save(f"agent_{idx}.pth")
+        for agent in self.agents:
+            if not agent.isDead:
+                # get numerical interpretation of environment
+                previous_env = agent.get_state()
+                # use model to predict a move
+                new_move = agent.get_action(previous_env)
+                # apply the move
+                reward, done, score = agent.play_step(new_move)
+                # get new state from applied move
+                new_env = agent.get_state()
+                # train short memory
+                agent.train_short_memory(previous_env, new_move, reward, new_env, done)
+                # add results to memory
+                agent.remember(previous_env, new_move, reward, new_env, done)
+            
+        # if the game is out of agents, then game is over. Reset the game and train long memory
+        agents_alive = sum([1 for agent in self.agents if not agent.isDead])
+        if agents_alive == 0:
+            self.reset()
+            for agent in self.agents:
+                agent.n_games += 1
+                agent.train_long_memory()
+
+    
+
+
+    
+gameManager = GameManager()
+############### CODE ###################
+
+while True:
+    gameManager.draw()
+    gameManager.update()
+    gameManager.clock.tick(FPS)
+    
+
+        
